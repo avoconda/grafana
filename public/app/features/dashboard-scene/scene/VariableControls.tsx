@@ -1,4 +1,5 @@
 import { css, cx } from '@emotion/css';
+import Skeleton from 'react-loading-skeleton';
 
 import { VariableHide, GrafanaTheme2 } from '@grafana/data';
 import { selectors } from '@grafana/e2e-selectors';
@@ -19,8 +20,9 @@ import { AddVariableButton } from './VariableControlsAddButton';
 
 export function VariableControls({ dashboard }: { dashboard: DashboardScene }) {
   const { variables } = sceneGraph.getVariables(dashboard)!.useState();
-  const { isEditing } = dashboard.useState();
+  const { isEditing, defaultControlsLoading } = dashboard.useState();
   const isEditingNewLayouts = isEditing && config.featureToggles.dashboardNewLayouts;
+  const styles = useStyles2(getStyles);
 
   // Get visible variables for drilldown layout
   const visibleVariables = variables.filter((v) => v.state.hide !== VariableHide.inControlsMenu);
@@ -44,6 +46,8 @@ export function VariableControls({ dashboard }: { dashboard: DashboardScene }) {
 
   return (
     <>
+      {defaultControlsLoading && <Skeleton width={150} height={32} containerClassName={styles.skeletonContainer} />}
+
       {variablesToRender.length > 0 &&
         variablesToRender.map((variable) => (
           <VariableValueSelectWrapper
@@ -247,5 +251,11 @@ const getStyles = (theme: GrafanaTheme2) => ({
     label: css({
       textDecoration: 'line-through',
     }),
+  }),
+  skeletonContainer: css({
+    display: 'inline-flex',
+    lineHeight: 1,
+    marginBottom: theme.spacing(1),
+    marginRight: theme.spacing(1),
   }),
 });
