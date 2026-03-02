@@ -305,6 +305,10 @@ jobs:
           name: grafana-test-plugins
           path: e2e-playwright/test-plugins
 
+      # Restore execute permissions stripped by actions/upload-artifact
+      - name: Fix binary permissions
+        run: chmod +x bin/grafana*
+
       - run: tree > tree.txt
       - uses: actions/upload-artifact@v5
         with:
@@ -312,30 +316,17 @@ jobs:
           path: tree.txt
           retention-days: 1
 
-      # Restore execute permissions stripped by actions/upload-artifact
-      - name: Fix binary permissions
-        run: chmod +x bin/linux-amd64/grafana*
-
       # Start Grafana using existing scripts (handles provisioning, config, etc.)
       - name: Start Grafana
         run: |
           ./scripts/grafana-server/start-server &
           ./scripts/grafana-server/wait-for-grafana
         env:
-          ARCH: linux-amd64
           PORT: 3001
 
       # Install test dependencies
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-
-      - uses: actions/cache@v4
-        with:
-          key: e2e-yarn-${{ hashFiles('yarn.lock') }}
-          path: |
-            node_modules
-            .yarn/cache
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
       - run: yarn install --immutable
 
       - name: Get Playwright version
@@ -381,9 +372,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
 
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v6
@@ -472,9 +462,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
+        uses: ./.github/actions/setup-node
       - name: Install dependencies
         run: yarn install --immutable
       - name: Extract and publish metrics
