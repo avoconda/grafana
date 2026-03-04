@@ -1,5 +1,7 @@
 package main
 
+// trigger CI
+
 import (
 	"log"
 	"os"
